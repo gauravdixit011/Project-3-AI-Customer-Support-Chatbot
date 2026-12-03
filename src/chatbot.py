@@ -1,6 +1,7 @@
+import os
 from pathlib import Path
 
-import ollama
+from openai import OpenAI
 
 from langchain_community.vectorstores import FAISS
 from langchain_community.embeddings import HuggingFaceEmbeddings
@@ -54,8 +55,8 @@ Question:
 {question}
 """
 
-    response = ollama.chat(
-        model="llama3.2",
+    response = OpenAI().chat.completions.create(
+        model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
         messages=[
             {
                 "role": "user",
@@ -64,7 +65,9 @@ Question:
         ]
     )
 
-    answer = response["message"]["content"]
+    answer = response.choices[0].message.content
+    if answer is None:
+        raise RuntimeError("The OpenAI API returned an empty answer.")
 
     sources = []
 

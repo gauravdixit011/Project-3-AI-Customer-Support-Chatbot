@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: ai-customer-support-chatbot
+    runtime: python
+    buildCommand: pip install -r requirements.txt && python src/create_embeddings.py
+    startCommand: streamlit run app.py --server.address 0.0.0.0 --server.port $PORT
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
